@@ -1,0 +1,57 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+const long long INF = 1e18;
+int n, m;
+int C[1005], D[1005];
+int dist[1005][1005];
+vector<int> g[1005];
+
+// Dem so canh ngan nhat tu s den moi dinh
+void bfs(int s) {
+    for (int v = 1; v <= n; v++) dist[s][v] = INT_MAX;
+    queue<int> q;
+    dist[s][s] = 0;
+    q.push(s);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int v : g[u])
+            if (dist[s][v] == INT_MAX) {
+                dist[s][v] = dist[s][u] + 1;
+                q.push(v);
+            }
+    }
+}
+
+long long dijkstra() {
+    vector<long long> f(n + 1, INF);
+    vector<bool> done(n + 1, false);
+    f[1] = 0;
+    for (int i = 1; i <= n; i++) {
+        // chon dinh chua xet co chi phi nho nhat
+        int u = 0;
+        for (int v = 1; v <= n; v++)
+            if (!done[v] && (u == 0 || f[v] < f[u])) u = v;
+        if (f[u] == INF) break;
+        done[u] = true;
+        // canh u -> v ton C[u] neu dist[u][v] <= D[u]
+        for (int v = 1; v <= n; v++)
+            if (dist[u][v] <= D[u])
+                f[v] = min(f[v], f[u] + C[u]);
+    }
+    return f[n] == INF ? -1 : f[n];
+}
+
+int main() {
+    cin >> n >> m;
+    for (int i = 1; i <= n; i++) cin >> C[i] >> D[i];
+    while (m--) {
+        int a, b;
+        cin >> a >> b;
+        g[a].push_back(b);
+        g[b].push_back(a);
+    }
+    for (int u = 1; u <= n; u++) bfs(u);
+    cout << dijkstra();
+}
