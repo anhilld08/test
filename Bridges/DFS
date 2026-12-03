@@ -1,0 +1,25 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int n, m;
+vector<int> g[100005];
+bool visited[100005];
+
+void dfs(int u) {
+    visited[u] = true;
+    cout << u << " ";
+    for (int v : g[u])
+        if (!visited[v]) dfs(v);
+}
+
+int main() {
+    int a, b;
+    cin >> n >> m;
+    while (m--) {
+        cin >> a >> b;
+        g[a].push_back(b);
+        g[b].push_back(a);
+    }
+    for (int i = 1; i <= n; i++)
+        if (!visited[i]) dfs(i);
+}
