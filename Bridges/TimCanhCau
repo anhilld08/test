@@ -1,0 +1,33 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int n, m;
+vector<int> g[100005];
+int num[100005], low[100005], T = 0;
+int bridges = 0;
+
+void dfs(int u, int p) {
+    num[u] = low[u] = ++T;
+    for (int v : g[u]) {
+        if (v == p) continue;
+        if (num[v]) low[u] = min(low[u], num[v]);
+        else {
+            dfs(v, u);
+            low[u] = min(low[u], low[v]);
+            if (low[v] > num[u]) bridges++;
+        }
+    }
+}
+
+int main() {
+    int a, b;
+    cin >> n >> m;
+    while (m--) {
+        cin >> a >> b;
+        g[a].push_back(b);
+        g[b].push_back(a);
+    }
+    for (int i = 1; i <= n; i++)
+        if (!num[i]) dfs(i, 0);
+    cout << bridges;
+}
