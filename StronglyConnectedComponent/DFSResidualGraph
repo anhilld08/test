@@ -1,0 +1,45 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+vector<int> g[100005], gt[100005];   // G va G^T
+bool visited[100005];
+vector<int> order;                   // thu tu ket thuc f tang dan
+
+void dfs1(int u) {
+    visited[u] = true;
+    for (int v : g[u])
+        if (!visited[v]) dfs1(v);
+    order.push_back(u);              // u duyet xong
+}
+
+void dfs2(int u) {
+    visited[u] = true;
+    for (int v : gt[u])
+        if (!visited[v]) dfs2(v);
+}
+
+int main() {
+    int n, m, a, b;
+    cin >> n >> m;
+    while (m--) {
+        cin >> a >> b;
+        g[a].push_back(b);           // canh a -> b
+        gt[b].push_back(a);          // canh dao b -> a
+    }
+
+    // Buoc 1: DFS tren G
+    for (int i = 1; i <= n; i++)
+        if (!visited[i]) dfs1(i);
+
+    // Buoc 2: DFS tren G^T theo f giam dan
+    memset(visited, false, sizeof(visited));
+    int cnt = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        int u = order[i];
+        if (!visited[u]) {
+            dfs2(u);
+            cnt++;
+        }
+    }
+    cout << cnt;
+}
