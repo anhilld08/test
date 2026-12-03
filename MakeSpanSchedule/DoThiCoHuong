@@ -1,0 +1,33 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n, m;
+    cin >> n;
+    vector<int> d(n + 1), deg(n + 1, 0), start(n + 1, 0);
+    vector<vector<int>> g(n + 1);
+    for (int i = 1; i <= n; i++) cin >> d[i];
+    cin >> m;
+    while (m--) {
+        int i, j;
+        cin >> i >> j;
+        g[i].push_back(j);
+        deg[j]++;
+    }
+
+    queue<int> q;
+    for (int i = 1; i <= n; i++)
+        if (deg[i] == 0) q.push(i);     // lam ngay tu t = 0
+
+    int ans = 0;
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        ans = max(ans, start[u] + d[u]);
+        for (int v : g[u]) {
+            start[v] = max(start[v], start[u] + d[u]);
+            if (--deg[v] == 0) q.push(v);   // da xong het tien quyet
+        }
+    }
+    cout << ans;
+}
